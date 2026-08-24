@@ -1,0 +1,72 @@
+# ==============================================================================
+# Flood Segmentation Pipeline — Central Configuration
+# ==============================================================================
+# Every experiment reads from this file so that ALL settings are explicit
+# and reproducible. No magic numbers hidden inside scripts.
+# ==============================================================================
+
+# --- Dataset ---
+dataset:
+  # Root directory of Sen1Floods11 8-channel Kaggle dataset.
+  # Set to null to auto-detect from kagglehub cache.
+  root_dir: null
+  # Image spatial dimensions (Sen1Floods11 tiles are 512x512)
+  image_size: 512
+
+# --- Preprocessing ---
+preprocessing:
+  # SAR data in this dataset is already in decibel (dB) units.
+  # Do NOT apply 10*log10 again!
+  sar_unit: "dB"
+  # VV channel: clip to this dB range, then min-max normalize to [0, 1]
+  vv_clip_min: -25.0
+  vv_clip_max: 0.0
+  # VH channel: clip to this dB range, then min-max normalize to [0, 1]
+  vh_clip_min: -32.0
+  vh_clip_max: 0.0
+
+# --- Model ---
+model:
+  # Architecture name (for experiment tracking)
+  name: "SmallUNet"
+  # Number of output channels (1 for binary segmentation)
+  out_channels: 1
+
+# --- Training ---
+training:
+  epochs: 20
+  batch_size: 8
+  learning_rate: 0.001
+  optimizer: "Adam"
+  # Early stopping patience (epochs without val IoU improvement)
+  patience: 5
+  # Number of DataLoader workers (0 = main process)
+  num_workers: 0
+
+# --- Evaluation ---
+evaluation:
+  # Default decision threshold for converting probabilities to binary mask
+  default_threshold: 0.50
+  # Thresholds for validation sweep
+  sweep_thresholds: [0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.30, 0.50]
+
+# --- Cross-Dataset (Kuro Siwo) ---
+kuro_siwo:
+  # Path to Kuro Siwo test WebDataset tar shards
+  data_dir: "./local/test_GRD"
+  # Kuro Siwo SAR data is in LINEAR power units — must convert to dB
+  sar_unit: "linear"
+  # Kuro Siwo tile spatial dimensions
+  tile_size: 224
+  # Maximum samples to load for evaluation
+  max_samples: 50
+  # Mask class mapping:
+  #   0 = land (no water)
+  #   1 = permanent water
+  #   2 = flood water
+  #   3 = unannotated / ignore
+
+# --- Reproducibility ---
+seed: 42
+# Device: "auto" will pick mps > cuda > cpu
+device: "auto"

@@ -1,0 +1,36 @@
+{
+  "transunet": {
+    "sen1_mean_iou": 0.6281666666666667,
+    "sen1_std_iou": 0.008239741096256173,
+    "sen1_runs": [
+      0.6251,
+      0.6375,
+      0.6219
+    ],
+    "kuro_calibrated_mean_iou": 0.32593333333333335,
+    "kuro_calibrated_std_iou": 0.21456034893086218,
+    "kuro_calibrated_runs": [
+      0.4471,
+      0.0782,
+      0.4525
+    ],
+    "kuro_tau05_mean_iou": 0.0656,
+    "kuro_tau05_std_iou": 0.11310331560126785
+  },
+  "smallunet_baseline_reference": {
+    "sen1_mean_iou": 0.6136,
+    "sen1_std_iou": 0.0033,
+    "sen1_runs": [
+      0.6168,
+      0.6102,
+      0.6138
+    ],
+    "kuro_calibrated_mean_iou": 0.4248,
+    "kuro_calibrated_std_iou": 0.041,
+    "kuro_calibrated_runs": [
+      0.4363,
+      0.3792,
+      0.4588
+    ]
+  }
+}

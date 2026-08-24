@@ -1,0 +1,2 @@
+experiment,input_channels,best_val_iou,test_iou,test_f1,test_tp,test_fp,test_fn
+vv_vh,2,0.5209,0.6203,0.7656,1119254,325526,359663

@@ -1,0 +1,4 @@
+model,seed,sen1_test_iou,sen1_test_f1,sen1_ci_iou_low,sen1_ci_iou_high,kuro_test_tau05_iou,kuro_best_tau,kuro_test_tau_cal_iou,kuro_test_tau_cal_f1,kuro_test_tau_cal_prec,kuro_test_tau_cal_rec,kuro_ci_iou_low,kuro_ci_iou_high
+TransUNet,42,0.6251,0.7693,0.4619,0.7372,0.1962,0.25,0.4471,0.6179,0.5739,0.6694,0.2906,0.5684
+TransUNet,123,0.6375,0.7786,0.4805,0.7605,0.0,0.2,0.0782,0.1451,0.0787,0.9279,0.0386,0.1258
+TransUNet,2024,0.6219,0.7669,0.464,0.7534,0.0006,0.25,0.4525,0.6231,0.6848,0.5716,0.3115,0.5696

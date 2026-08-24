@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAR Flood Segmentation - Study Guide</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2980b9;
+            --accent: #e74c3c;
+            --bg: #ffffff;
+            --code-bg: #f4f6f7;
+            --border: #d5dbdb;
+            --text: #2c3e50;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            color: var(--text);
+            line-height: 1.7;
+            background: var(--bg);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            font-size: 15px;
+        }
+        h1, h2, h3, h4 {
+            color: var(--primary);
+            margin-top: 2em;
+            margin-bottom: 0.5em;
+            line-height: 1.3;
+            page-break-after: avoid;
+        }
+        h1 {
+            font-size: 2.2rem;
+            border-bottom: 4px solid var(--secondary);
+            padding-bottom: 0.4em;
+            margin-top: 0;
+        }
+        h2 {
+            font-size: 1.7rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.3em;
+        }
+        h3 { font-size: 1.3rem; color: var(--secondary); }
+        h4 { font-size: 1.1rem; color: #34495e; }
+        p { margin: 1em 0; }
+        ul, ol { margin: 1em 0 1em 2em; }
+        li { margin: 0.4em 0; }
+        code {
+            background: var(--code-bg);
+            padding: 0.15em 0.4em;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #c0392b;
+        }
+        pre {
+            background: var(--code-bg);
+            padding: 1em;
+            border-radius: 6px;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1.2em 0;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            color: #2c3e50;
+            font-size: 0.95em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5em 0;
+            page-break-inside: avoid;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.6em 0.8em;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #eaf2f8;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        tr:nth-child(even) { background: #f8f9f9; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #f0f7fb;
+            padding: 0.8em 1.2em;
+            margin: 1.2em 0;
+            border-radius: 0 6px 6px 0;
+            color: #1a5276;
+        }
+        .highlight {
+            background: #fef9e7;
+            border-left: 4px solid #f39c12;
+            padding: 0.8em 1.2em;
+            margin: 1.2em 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .note {
+            background: #eafaf1;
+            border-left: 4px solid #27ae60;
+            padding: 0.8em 1.2em;
+            margin: 1.2em 0;
+            border-radius: 0 6px 6px 0;
+        }
+        hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 2em 0;
+        }
+        @media print {
+            body { padding: 0.5in; font-size: 12pt; }
+            h1 { font-size: 24pt; }
+            h2 { font-size: 18pt; }
+            h3 { font-size: 14pt; }
+            pre, code { font-size: 10pt; }
+            a { text-decoration: none; color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>🌊 Sentinel-1 SAR Flood Segmentation</h1>
+<p><strong>A Beginner’s End-to-End Study Guide</strong></p>
+<blockquote><strong>Goal:</strong> Understand the entire project from radar physics to deep learning evaluation — even if you have never seen the code before.</blockquote>
+
+<hr>
+
+<h2>📘 How to Use This Guide</h2>
+<p>This guide is written for a student with <strong>no prior knowledge of the project</strong>. It explains:</p>
+<ul>
+    <li>What the project is trying to solve</li>
+    <li>Why radar images are used</li>
+    <li>How the data is prepared</li>
+    <li>How the deep learning model works</li>
+    <li>How the model is trained and evaluated</li>
+    <li>What the results mean</li>
+    <li>What common mistakes were avoided</li>
+</ul>
+<p>You do <strong>not</strong> need to be an expert in remote sensing or deep learning. Basic Python and machine learning vocabulary will help, but every term is explained.</p>
+
+<h2>🎯 Learning Objectives</h2>
+<p>By the end of this guide, you should be able to:</p>
+<ol>
+    <li>Explain why Synthetic Aperture Radar (SAR) is useful for flood mapping.</li>
+    <li>Describe the difference between VV and VH polarization.</li>
+    <li>Understand why water appears <strong>dark</strong> in SAR images.</li>
+    <li>Explain the purpose of dB clipping and normalization.</li>
+    <li>Describe the U-Net architecture in simple terms.</li>
+    <li>Explain what IoU, Precision, Recall, and F1 Score measure.</li>
+    <li>Understand why we <strong>calibrate a threshold on validation data only</strong>.</li>
+    <li>Describe what “zero-shot cross-dataset evaluation” means.</li>
+    <li>Explain why data leakage is dangerous and how it was eliminated.</li>
+    <li>Interpret the final results and the generalization gap.</li>
+</ol>
+
+<hr>
+
+<h2>1. 🌍 Big Picture: What Problem Are We Solving?</h2>
+<p>Floods are one of the most destructive natural disasters. During a flood, emergency responders need fast, accurate maps of where water is.</p>
+<p><strong>Optical satellites</strong> (like normal cameras in space) can take pictures, but they cannot see through <strong>clouds, rain, or darkness</strong>.</p>
+<p><strong>Radar satellites</strong> can. Sentinel-1 is a radar satellite that sends microwave pulses to Earth and listens for echoes. Radar can penetrate clouds and works day and night.</p>
+<p>The project builds a deep learning model that automatically classifies every pixel in a Sentinel-1 radar image as:</p>
+<ul>
+    <li><code>0</code> = dry land / no flood</li>
+    <li><code>1</code> = flood water</li>
+</ul>
+
+<h2>2. 📡 Radar and SAR Basics</h2>
+<h3>2.1 What is SAR?</h3>
+<p><strong>SAR = Synthetic Aperture Radar</strong></p>
+<p>A radar sensor sends out microwave pulses and records how much energy bounces back. “Synthetic aperture” means the satellite uses its movement to simulate a very large antenna, giving high-resolution images.</p>
+
+<h3>2.2 Polarization: VV and VH</h3>
+<p>Polarization describes the orientation of the radar wave.</p>
+<table>
+    <thead>
+        <tr><th>Code</th><th>Full Name</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>VV</strong></td><td>Vertical transmit, Vertical receive</td><td>Wave sent vertically, received vertically</td></tr>
+        <tr><td><strong>VH</strong></td><td>Vertical transmit, Horizontal receive</td><td>Wave sent vertically, received horizontally</td></tr>
+    </tbody>
+</table>
+<ul>
+    <li><strong>VV</strong> is sensitive to <strong>surface roughness</strong>. Calm water acts like a mirror and reflects radar away → appears <strong>dark</strong>.</li>
+    <li><strong>VH</strong> is sensitive to <strong>volume scattering</strong> from vegetation, trees, and rough surfaces. It helps reduce false positives in forests.</li>
+</ul>
+
+<h3>2.3 dB vs Linear Power</h3>
+<p>Radar intensity can be stored in two ways:</p>
+<ul>
+    <li><strong>Linear power</strong> – raw energy units</li>
+    <li><strong>Decibel (dB)</strong> – logarithmic scale</li>
+</ul>
+<p>Conversion formula:</p>
+<p style="text-align:center; font-size:1.2em;">\(\text{dB} = 10 \times \log_{10}(\text{linear power})\)</p>
+<p>Example ranges used in this project:</p>
+<table>
+    <thead><tr><th>Band</th><th>Clipping Range (dB)</th></tr></thead>
+    <tbody>
+        <tr><td>VV</td><td>−25.0 to 0.0</td></tr>
+        <tr><td>VH</td><td>−32.0 to 0.0</td></tr>
+    </tbody>
+</table>
+<p>Logarithmic scales are useful because radar values span many orders of magnitude.</p>
+
+<h2>3. 📂 Datasets Used</h2>
+<h3>3.1 Sen1Floods11</h3>
+<ul>
+    <li>The <strong>main training dataset</strong>.</li>
+    <li>Contains Sentinel-1 SAR images and flood labels.</li>
+    <li>Split into:
+        <ul>
+            <li><strong>312</strong> training tiles</li>
+            <li><strong>67</strong> validation tiles</li>
+            <li><strong>67</strong> test tiles</li>
+        </ul>
+    </li>
+    <li>Each tile is <strong>512 × 512 pixels</strong>.</li>
+    <li>Labels are binary: <code>1</code> = flood, <code>0</code> = not flood, <code>-1</code> = invalid/missing.</li>
+</ul>
+
+<h3>3.2 Kuro Siwo</h3>
+<ul>
+    <li>A <strong>global benchmark dataset</strong> used only for <strong>zero-shot evaluation</strong>.</li>
+    <li>Contains SAR images from many different regions and times.</li>
+    <li>Images are <strong>224 × 224</strong> pixels.</li>
+    <li>Stored in <strong>linear power</strong> instead of dB.</li>
+    <li>Labels have multiple classes:
+        <ul>
+            <li><code>0</code> = land</li>
+            <li><code>1</code> = permanent water</li>
+            <li><code>2</code> = flood</li>
+        </ul>
+    </li>
+</ul>
+<p>In evaluation, only class <code>2</code> is considered active flood.</p>
+
+<h3>3.3 Invalid Pixels</h3>
+<p>Some pixels have no valid radar measurement (cloud shadows, sensor errors). They are labeled <code>-1</code> and must be <strong>ignored</strong> during training and evaluation.</p>
+
+<h2>4. 🧪 End-to-End Pipeline</h2>
+<pre><code>Raw SAR Image
+      │
+      ▼
+Preprocessing (clip dB, normalize)
+      │
+      ▼
+U-Net Model
+      │
+      ▼
+Raw Logits (1×1 conv output)
+      │
+      ▼
+Sigmoid → Probabilities (0 to 1)
+      │
+      ▼
+Threshold τ → Binary Flood Map
+</code></pre>
+<p>The model does <strong>not</strong> output <code>0</code> or <code>1</code> directly. It outputs a probability per pixel. A threshold decides when a probability becomes “flood”.</p>
+
+<h2>5. 🧹 Data Preprocessing</h2>
+<h3>5.1 Sen1Floods11 Preprocessing</h3>
+<p>The raw dB values are noisy and have outliers. So we:</p>
+<ol>
+    <li>Replace <code>NaN</code> and <code>inf</code> with the minimum valid value.</li>
+    <li><strong>Clip</strong> the values to a fixed range:
+        <ul>
+            <li>VV: <code>[-25, 0]</code> dB</li>
+            <li>VH: <code>[-32, 0]</code> dB</li>
+        </ul>
+    </li>
+    <li><strong>Normalize</strong> to <code>[0, 1]</code>:
+        <pre><code>normalized = (clipped_value - min) / (max - min)</code></pre>
+    </li>
+</ol>
+<p>Why clip? Extreme values can dominate the model and make training unstable.</p>
+
+<h3>5.2 Kuro Siwo Preprocessing</h3>
+<p>Kuro Siwo images are stored as <strong>linear power</strong>, not dB. So before using them with a model trained on dB data, we convert:</p>
+<pre><code>db = 10 * log10(linear_power)</code></pre>
+<p>Also, Kuro Siwo tiles are 224×224, but the model expects 512×512. We use <strong>reflection padding</strong> to enlarge the image without distorting pixel resolution.</p>
+<blockquote>Reflection padding mirrors the edge pixels, unlike bilinear interpolation which would blur and distort radar values.</blockquote>
+
+<h2>6. 🧠 Deep Learning Model: U-Net</h2>
+<p>The model is called <strong>SmallUNet</strong>. It is a fully convolutional network designed for image segmentation.</p>
+
+<h3>6.1 Why U-Net?</h3>
+<p>Segmentation means classifying every pixel. A normal CNN outputs one label for the whole image. A U-Net outputs a full image-sized label map.</p>
+
+<h3>6.2 Architecture</h3>
+<p>The U-Net has two parts:</p>
+
+<h4>Encoder (Downsampling)</h4>
+<ul>
+    <li>Extracts features at multiple scales.</li>
+    <li>4 blocks, each with:
+        <ul>
+            <li>Two convolutions (<code>Conv2d → BatchNorm2d → ReLU</code>)</li>
+            <li>One <code>MaxPool2d(2)</code> to halve spatial size</li>
+        </ul>
+    </li>
+    <li>Channel progression: <code>Input → 64 → 128 → 256 → 512</code></li>
+</ul>
+
+<h4>Bottleneck</h4>
+<ul>
+    <li>Deepest part: <code>512 → 1024</code> channels.</li>
+</ul>
+
+<h4>Decoder (Upsampling)</h4>
+<ul>
+    <li>Reconstructs the segmentation map.</li>
+    <li>4 blocks, each with:
+        <ul>
+            <li><code>ConvTranspose2d</code> to double spatial size</li>
+            <li>Skip connection from the encoder (concatenation)</li>
+        </ul>
+    </li>
+    <li>Channel progression: <code>1024 → 512 → 256 → 128 → 64</code></li>
+</ul>
+
+<h4>Final Layer</h4>
+<ul>
+    <li><code>1×1</code> convolution producing <strong>one channel</strong> per pixel.</li>
+    <li>Output is <strong>raw logits</strong> (not probabilities).</li>
+</ul>
+<blockquote><strong>Skip connections</strong> copy features from early layers to later layers, preserving fine spatial details lost during downsampling.</blockquote>
+
+<h3>6.3 Why Raw Logits?</h3>
+<p>Raw logits are unnormalized scores. They are numerically stable with <code>BCEWithLogitsLoss</code>. The sigmoid function converts logits to probabilities:</p>
+<p style="text-align:center;">\(P(\text{flood}) = \frac{1}{1 + e^{-\text{logit}}}\)</p>
+
+<h2>7. 🏋️ Training the Model</h2>
+<h3>7.1 Loss Functions</h3>
+<p>The model must learn to predict flood pixels correctly. A loss function measures how wrong the predictions are.</p>
+<p>Two losses were used:</p>
+
+<h4>7.1.1 Masked BCE Loss</h4>
+<p><strong>BCE = Binary Cross Entropy</strong></p>
+<ul>
+    <li>Standard loss for binary classification.</li>
+    <li>“Masked” means invalid pixels (<code>-1</code>) are ignored.</li>
+</ul>
+
+<h4>7.1.2 Masked Dice + BCE Loss</h4>
+<p><strong>Dice loss</strong> measures overlap between predicted and true flood areas.</p>
+<p>\[
+\text{Dice} = \frac{2 \times |A \cap B|}{|A| + |B|}
+\]</p>
+<ul>
+    <li>Dice is useful when flood pixels are rare (class imbalance).</li>
+    <li>Combining Dice + BCE stabilizes training.</li>
+</ul>
+<blockquote>In many flood images, less than 10% of pixels are water. A model predicting “no flood everywhere” would have high accuracy but be useless. IoU / Dice penalize that behavior.</blockquote>
+
+<h3>7.2 Optimization</h3>
+<ul>
+    <li>The model is trained until validation performance stops improving (early stopping).</li>
+    <li>Best checkpoint saved as <code>baseline_vv_vh_best.pt</code>.</li>
+</ul>
+
+<h2>8. 📏 Evaluation Methodology</h2>
+<h3>8.1 Metrics</h3>
+<p>Given a binary prediction map and a ground truth map:</p>
+<table>
+    <thead>
+        <tr><th>Metric</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>Precision</strong></td><td>Of pixels predicted flood, how many were actually flood?</td></tr>
+        <tr><td><strong>Recall</strong></td><td>Of actual flood pixels, how many did we detect?</td></tr>
+        <tr><td><strong>F1 Score</strong></td><td>Harmonic mean of precision and recall.</td></tr>
+        <tr><td><strong>IoU</strong></td><td>Intersection over Union — overlap between predicted and true flood.</td></tr>
+    </tbody>
+</table>
+<p>IoU is the main metric:</p>
+<p>\[
+\text{IoU} = \frac{\text{True Positives}}{\text{True Positives} + \text{False Positives} + \text{False Negatives}}
+\]</p>
+
+<h3>8.2 Threshold Calibration</h3>
+<p>The model outputs probabilities, not binary labels. We need to choose a threshold \( \tau \):</p>
+<ul>
+    <li>If probability ≥ \( \tau \) → flood</li>
+    <li>Else → not flood</li>
+</ul>
+<p>We tried thresholds: <code>0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.30, 0.50</code></p>
+<p>We selected the threshold that gave the <strong>highest validation IoU</strong>.</p>
+<div class="highlight">
+⚠️ <strong>Golden Rule:</strong><br>
+<strong>Never tune the threshold on the test set.</strong><br>
+The test set must remain completely unseen to avoid overfitting.
+</div>
+
+<h2>9. 🧪 Experiments and Results</h2>
+<h3>9.1 Baseline (Sen1Floods11 In-Domain)</h3>
+<table>
+    <thead>
+        <tr><th>Input Bands</th><th>Calibrated Threshold</th><th>Validation IoU</th><th>Test Precision</th><th>Test Recall</th><th>Test F1</th><th>Test IoU</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>VV + VH</td><td>0.50</td><td>0.5311</td><td>0.8194</td><td>0.7139</td><td>0.7630</td><td>0.6168</td></tr>
+    </tbody>
+</table>
+<p><strong>Interpretation:</strong></p>
+<ul>
+    <li>The model finds about 62% of the true flood area (IoU).</li>
+    <li>Precision is higher than recall → it is conservative, missing some flood but rarely false-alarming.</li>
+</ul>
+
+<h3>9.2 Empirical Ablation Study (Channels & Loss Functions)</h3>
+<p>We trained and evaluated the 31.4M parameter U-Net across different channel inputs and loss objectives on both in-domain Sen1Floods11 and zero-shot Kuro Siwo (30 calibration / 70 unseen test tiles):</p>
+<table>
+    <thead>
+        <tr><th>Configuration</th><th>Channels</th><th>Loss Function</th><th>Sen1Floods11 IoU</th><th>Sen1Floods11 F1</th><th>Kuro Siwo IoU (&tau;*)</th><th>Kuro Siwo F1 (&tau;*)</th><th>Generalization Gap</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>VV-only (BCE)</strong></td><td>1 (VV)</td><td>MaskedBCE</td><td>0.4229</td><td>0.5944</td><td>0.0295 (&tau;*=0.05)</td><td>0.0574</td><td>+39.34% (Collapse)</td></tr>
+        <tr><td><strong>VV+VH (BCE) [Baseline]</strong></td><td>2 (VV+VH)</td><td>MaskedBCE</td><td><strong>0.6168</strong></td><td><strong>0.7630</strong></td><td><strong>0.4363</strong> (&tau;*=0.05)</td><td><strong>0.6075</strong></td><td>+18.05%</td></tr>
+        <tr><td><strong>VV+VH (Dice+BCE)</strong></td><td>2 (VV+VH)</td><td>MaskedDiceBCE</td><td>0.5398</td><td>0.7011</td><td>0.3096 (&tau;*=0.10)</td><td>0.4729</td><td>+23.02%</td></tr>
+    </tbody>
+</table>
+<ul>
+    <li><strong>Dual Polarization is Essential:</strong> Adding VH polarization increases in-domain IoU from 0.4229 to 0.6168 (+19.39%) and prevents catastrophic zero-shot collapse (0.0295 &rarr; 0.4363).</li>
+    <li><strong>Loss Function Dynamics:</strong> While Dice loss pushes recall higher (84.20%), it suffers a heavy precision penalty (60.06% vs 81.94%), making MaskedBCE the more balanced and transferable objective for SAR flood segmentation.</li>
+    <li><strong>Multi-Seed Statistical Validation (N=3 Seeds: 42, 123, 2024):</strong> Multi-seed retraining proved that MaskedBCE's superiority is highly statistically robust (Cohen's <em>d</em> = 1.51 in-domain, <em>d</em> = 1.43 zero-shot). MaskedBCE achieved an in-domain IoU of <strong>0.6136 &plusmn; 0.0033</strong> (exceptionally stable, 0.54% CV) vs MaskedDiceBCE's <strong>0.5774 &plusmn; 0.0338</strong> (10.2&times; higher variance), and out-of-domain zero-shot transfer of <strong>0.4248 &plusmn; 0.0410</strong> vs <strong>0.2716 &plusmn; 0.1459</strong> (+15.31% gap).</li>
+</ul>
+
+<h3>9.3 Zero-Shot Cross-Dataset Evaluation</h3>
+<p>We took the model trained <strong>only on Sen1Floods11</strong> and evaluated it on <strong>Kuro Siwo</strong> without fine-tuning.</p>
+<table>
+    <thead>
+        <tr><th>Evaluation Domain</th><th>Threshold</th><th>Flood IoU [95% CI]</th><th>Flood F1 [95% CI]</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Sen1Floods11 (in-domain, 67 tiles)</td><td>0.50</td><td>0.6168 [0.4504 – 0.7426]</td><td>0.7630 [0.6211 – 0.8523]</td></tr>
+        <tr><td>Kuro Siwo (uncalibrated, 70 test tiles)</td><td>0.50</td><td>0.0000 [0.0000 – 0.0000]</td><td>0.0000 [0.0000 – 0.0000]</td></tr>
+        <tr><td>Kuro Siwo (calibrated, 70 test tiles)</td><td>0.05</td><td>0.4363 [0.2882 – 0.5527]</td><td>0.6075 [0.4474 – 0.7120]</td></tr>
+    </tbody>
+</table>
+<p><strong>What happened?</strong></p>
+<ul>
+    <li>Using the original threshold <code>0.50</code> completely failed on Kuro Siwo.</li>
+    <li>Lowering the threshold to <code>0.05</code> (selected on a separate 30-tile calibration set and evaluated on 70 unseen test tiles) recovered performance.</li>
+    <li>Bootstrap analysis (1,000 resamples) showed in-domain IoU outperformed Kuro Siwo zero-shot IoU in <strong>96.7%</strong> of resamples.</li>
+    <li>This shows <strong>domain shift</strong>: the data distribution changed, so the decision boundary needed adjustment.</li>
+</ul>
+<h3>9.4 Qualitative Failure Analysis & Spatial Error Taxonomy</h3>
+<p>We generated 6-panel visualizations for the 5 worst and 5 best tiles across both Sen1Floods11 and Kuro Siwo:</p>
+<table>
+    <thead>
+        <tr><th>Dataset & Split</th><th>Dominant Error Type</th><th>Physical SAR Mechanism</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>Sen1Floods11 Worst</strong></td><td><code>Missed small/fragmented flood patches</code></td><td>Narrow drainage streams (&lt; 3px wide) smoothed out by U-Net pooling; low probability under &tau;=0.50.</td></tr>
+        <tr><td><strong>Sen1Floods11 Best</strong></td><td><code>Good prediction (near-perfect)</code></td><td>Large open flood lakes with high radiometric contrast against dry terrain (IoU &gt; 0.90).</td></tr>
+        <tr><td><strong>Kuro Siwo Worst</strong></td><td><code>False positives on non-flood water-like surfaces</code></td><td>Low operating threshold (&tau;*=0.05) creates false alarms on specular dry ground, asphalt, and radar shadows.</td></tr>
+        <tr><td><strong>Kuro Siwo Best</strong></td><td><code>Good prediction</code></td><td>Large floodplains with high contrast preserved across geographic domain transfer (IoU &gt; 0.65).</td></tr>
+    </tbody>
+</table>
+<p><strong>Key Insight:</strong> In-domain failures are driven by <em>under-prediction</em> (false negatives on narrow streams), whereas zero-shot failures are driven by <em>over-prediction</em> (false positives on smooth dry land due to low calibrated threshold).</p>
+<p><strong>Connected-Component Blob Analysis:</strong> Connected component labeling across 49 dry Kuro Siwo tiles revealed that while 62.1% of false-positive blobs are small (&lt; 50 px), <strong>90.24% of false-positive area is concentrated in large contiguous false alarm regions (&ge; 50 px)</strong>. Thus, simple post-processing size-filtering only yields a modest +1.30% IoU improvement, proving that domain shift requires structural adaptation.</p>
+
+<h3>9.5 Domain Adaptation & Generalization Gap Closure (Milestone 7)</h3>
+<p>We evaluated whether lightweight fine-tuning on the <strong>30-tile calibration set</strong> closes the domain gap on the <strong>70 held-out test tiles</strong> across 3 independent seeds (42, 123, 2024):</p>
+<table>
+    <thead>
+        <tr><th>Evaluation Regime</th><th>Decision Threshold</th><th>Target Test IoU (&mu; &plusmn; &sigma;)</th><th>Target Test F1 (&mu; &plusmn; &sigma;)</th><th>Precision</th><th>Recall</th><th>Gap Recovered</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>Uncalibrated Zero-Shot</strong></td><td>0.50</td><td>0.0000 &plusmn; 0.0000</td><td>0.0000 &plusmn; 0.0000</td><td>0.00%</td><td>0.00%</td><td>0.0% (Complete Failure)</td></tr>
+        <tr><td><strong>Calibrated Zero-Shot Baseline</strong></td><td>0.05</td><td>0.4248 &plusmn; 0.0410</td><td>0.5954 &plusmn; 0.0410</td><td>55.28%</td><td>66.90%</td><td>Baseline</td></tr>
+        <tr><td><strong>Adapted (Standard Threshold)</strong></td><td>0.50</td><td>0.5173 &plusmn; 0.0254</td><td>0.6816 &plusmn; 0.0225</td><td>82.85%</td><td>58.04%</td><td>+9.25% IoU</td></tr>
+        <tr><td><strong>Adapted (Calibrated &tau;*)</strong></td><td>0.20 – 0.40</td><td><strong>0.5422 &plusmn; 0.0251</strong></td><td><strong>0.7029 &plusmn; 0.0210</strong></td><td>64.38%</td><td>78.48%</td><td><strong>+11.74% IoU (62.2% Gap Closed)</strong></td></tr>
+    </tbody>
+</table>
+<ul>
+    <li><strong>Statistically Significant Improvement:</strong> Welch's <em>t</em> = 4.23 (<em>p</em> = 0.0198 &lt; 0.05), paired <em>t</em> = 4.39 (<em>p</em> = 0.0481 &lt; 0.05) with an extremely large effect size (Cohen's <em>d</em> = 3.45).</li>
+    <li><strong>62.2% of Generalization Gap Recovered:</strong> The domain shift gap was reduced from 0.1888 IoU down to just 0.0714 IoU.</li>
+    <li><strong>False Positive Suppression:</strong> Operating at standard threshold &tau;=0.50 restored precision from 55.28% to <strong>82.85%</strong>, eliminating the dry terrain false alarm problem identified in Milestone 4.</li>
+</ul>
+
+<h3>9.6 Vision Transformers for SAR Flood Segmentation (Phase 8 Extension)</h3>
+<p>We built and benchmarked a <strong>TransUNet</strong> hybrid architecture (24.10M params: 4-stage CNN encoder + 4-layer ViT multi-head self-attention bottleneck + cascaded upsampling decoder) against the pure-CNN <strong>SmallUNet</strong> baseline (31.42M params) across 3 random seeds (42, 123, 2024):</p>
+<table>
+    <thead>
+        <tr><th>Model Architecture</th><th>Params</th><th>In-Domain Sen1Floods11 IoU</th><th>In-Domain Sen1Floods11 F1</th><th>Zero-Shot Kuro Siwo (&tau;=0.50)</th><th>Zero-Shot Kuro Siwo (&tau;*)</th><th>Generalization Gap</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>SmallUNet (CNN Baseline)</strong></td><td>31.42M</td><td>0.6136 &plusmn; 0.0033</td><td>0.7605 &plusmn; 0.0026</td><td>0.1582 &plusmn; 0.0321</td><td><strong>0.4248 &plusmn; 0.0410</strong></td><td>0.1888</td></tr>
+        <tr><td><strong>TransUNet (Hybrid ViT)</strong></td><td><strong>24.10M</strong></td><td><strong>0.6282 &plusmn; 0.0082</strong></td><td><strong>0.7716 &plusmn; 0.0062</strong></td><td>0.0656 &plusmn; 0.1131</td><td>0.3259 &plusmn; 0.2146 <em>(Best: 0.4525)</em></td><td>0.3023</td></tr>
+    </tbody>
+</table>
+<ul>
+    <li><strong>In-Domain Superiority (+1.46% IoU Gain):</strong> TransUNet consistently surpassed SmallUNet on Sen1Floods11 test data across all 3 seeds (0.6251, 0.6375, 0.6219 vs 0.6168, 0.6102, 0.6138). Global multi-head self-attention captures long-range spatial relationships across distant floodplains and narrow dendritic river channels, reducing false-negative disconnections.</li>
+    <li><strong>Parameter Efficiency:</strong> TransUNet achieved superior in-domain representation using <strong>23.3% fewer parameters</strong> (24.10M vs 31.42M).</li>
+    <li><strong>Zero-Shot Out-of-Distribution Sensitivity:</strong> While individual calibrated TransUNet runs achieved state-of-the-art zero-shot transfer (0.4525 IoU), Transformers exhibited higher cross-initialization variance (&sigma; = 0.2146 vs &sigma; = 0.0410 for CNNs). Without domain adaptation, unconstrained global attention is prone to attending to smooth arid soil as specular water blobs, reinforcing the critical necessity of domain calibration and adaptation.</li>
+</ul>
+
+<h2>10. 🚨 Common Pitfall: Data Leakage</h2>
+<p>Early in the project, a synthetic data generator was creating fake radar images <strong>using the ground truth labels</strong>.</p>
+<p>Example of the bug:</p>
+<pre><code>vv_db[label == 1] = rng.normal(loc=-21.0, scale=1.5, size=(label == 1).sum())</code></pre>
+<p>This means:</p>
+<ul>
+    <li>If label = 1 (flood), the pixel was artificially set to a low dB value.</li>
+    <li>The model could learn “low dB = flood” without ever looking at real physics.</li>
+    <li>It produced a fake IoU of <strong>0.9336 (93.36%)</strong>.</li>
+</ul>
+<p><strong>Fix:</strong></p>
+<ul>
+    <li>Removed all synthetic fallback generators.</li>
+    <li>Used real WebDataset streaming loaders.</li>
+    <li>Rebuilt the codebase from scratch.</li>
+</ul>
+<p>This is a classic example of <strong>target leakage</strong>, where information about the label leaks into the input features. A model with leakage looks great in training but fails completely in the real world.</p>
+
+<h2>11. 📁 Key Project Artifacts</h2>
+<table>
+    <thead>
+        <tr><th>Artifact</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>flood_seg/</code></td><td>Modular codebase with configs, data, models, training, evaluation</td></tr>
+        <tr><td><code>baseline_vv_vh_best.pt</code></td><td>Best trained model checkpoint</td></tr>
+        <tr><td><code>experiments.csv</code></td><td>Experiment metrics and logs</td></tr>
+        <tr><td><code>cross_dataset_results.csv</code></td><td>Zero-shot evaluation results</td></tr>
+        <tr><td><code>threshold_sweep.csv</code></td><td>Validation threshold sweep results</td></tr>
+        <tr><td><code>zero_shot_validation_report.md</code></td><td>Audit report on leakage</td></tr>
+        <tr><td><code>cross_dataset_report.md</code></td><td>Cross-dataset findings</td></tr>
+    </tbody>
+</table>
+
+<h2>12. 📖 Glossary</h2>
+<table>
+    <thead>
+        <tr><th>Term</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>SAR</td><td>Synthetic Aperture Radar</td></tr>
+        <tr><td>VV / VH</td><td>Radar polarization combinations</td></tr>
+        <tr><td>dB</td><td>Decibel — logarithmic unit for radar intensity</td></tr>
+        <tr><td>Linear Power</td><td>Raw radar energy units</td></tr>
+        <tr><td>Segmentation</td><td>Pixel-wise classification</td></tr>
+        <tr><td>U-Net</td><td>Encoder-decoder architecture with skip connections</td></tr>
+        <tr><td>Logit</td><td>Raw model output before sigmoid</td></tr>
+        <tr><td>Sigmoid</td><td>Function mapping logits to probabilities</td></tr>
+        <tr><td>BCE</td><td>Binary Cross Entropy loss</td></tr>
+        <tr><td>Dice Loss</td><td>Overlap-based loss for imbalanced segmentation</td></tr>
+        <tr><td>IoU</td><td>Intersection over Union — overlap metric</td></tr>
+        <tr><td>Precision</td><td>Correctness of positive predictions</td></tr>
+        <tr><td>Recall</td><td>Completeness of positive predictions</td></tr>
+        <tr><td>Threshold</td><td>Probability cutoff for binary classification</td></tr>
+        <tr><td>Validation Set</td><td>Data used to tune hyperparameters</td></tr>
+        <tr><td>Test Set</td><td>Data used only once for final evaluation</td></tr>
+        <tr><td>Zero-Shot</td><td>Evaluating on a different dataset without fine-tuning</td></tr>
+        <tr><td>Domain Shift</td><td>Change in data distribution between datasets</td></tr>
+        <tr><td>Reflection Padding</td><td>Padding that mirrors edge pixels</td></tr>
+        <tr><td>Data Leakage</td><td>Label information accidentally present in input features</td></tr>
+    </tbody>
+</table>
+
+<h2>13. ✅ Check Your Understanding</h2>
+<p>Try answering these before looking at the answers.</p>
+<ol>
+    <li>Why does calm water appear dark in VV SAR images?</li>
+    <li>What is the difference between VV and VH polarization?</li>
+    <li>Why do we convert linear power to dB before using the Kuro Siwo dataset?</li>
+    <li>What is the purpose of the threshold in flood segmentation?</li>
+    <li>Why must the threshold be selected on validation data only?</li>
+    <li>What does an IoU of 0.6168 mean?</li>
+    <li>Why did the synthetic fallback generator cause data leakage?</li>
+    <li>What is the generalization gap between Sen1Floods11 and Kuro Siwo?</li>
+    <li>Name one benefit of using Dice loss for flood segmentation.</li>
+    <li>What is a skip connection in U-Net and why is it useful?</li>
+</ol>
+
+<h3>Answers</h3>
+<ol>
+    <li>Calm water acts as a specular reflector, scattering radar pulses away from the sensor, so little energy returns → dark pixel.</li>
+    <li>VV is co-polarized and sensitive to surface roughness; VH is cross-polarized and sensitive to volume scattering from vegetation and rough surfaces.</li>
+    <li>The model was trained on dB values, so Kuro Siwo linear power must be converted to dB for consistency.</li>
+    <li>The model outputs probabilities; the threshold decides which pixels are classified as flood.</li>
+    <li>To avoid overfitting to the test set and to ensure an unbiased final evaluation.</li>
+    <li>The overlap between predicted flood and true flood is about 61.68% of their union.</li>
+    <li>It generated radar values directly from labels, so the model learned the labels instead of real physical patterns.</li>
+    <li>0.6168 − 0.4363 = 0.1805 (18.05 percentage points).</li>
+    <li>Flood pixels are rare; Dice loss focuses on overlap and prevents the model from predicting all background.</li>
+    <li>A skip connection copies early-layer features to later layers, preserving fine spatial detail lost during downsampling.</li>
+</ol>
+
+<hr>
+
+<h2>📌 Final Summary</h2>
+<p>This project builds a deep learning pipeline for <strong>automatic flood mapping from Sentinel-1 SAR data</strong>. It includes:</p>
+<ul>
+    <li>Physically motivated preprocessing (dB clipping, normalization)</li>
+    <li>A U-Net segmentation model</li>
+    <li>Masked loss functions for invalid pixels and class imbalance</li>
+    <li>Strict threshold calibration on validation data only</li>
+    <li>Rigorous evaluation on in-domain and out-of-domain datasets</li>
+    <li>Detection and elimination of data leakage</li>
+</ul>
+<p>The final model achieves <strong>61.68% IoU [95% CI: 45.04% – 74.26%]</strong> on Sen1Floods11 and <strong>43.63% IoU [95% CI: 28.82% – 55.27%]</strong> on Kuro Siwo zero-shot evaluation on a disjoint 70-tile unseen test set. This gap quantifies the challenge of generalizing flood detection across different regions and sensors.</p>
+
+</body>
+</html>

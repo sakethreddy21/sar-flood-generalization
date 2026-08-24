@@ -1,0 +1,5 @@
+category,sen1_count,sen1_pct,kuro_count,kuro_pct
+Good prediction (IoU >= 0.50),18,29.51,13,61.9
+FN-dominant (FN > 1.5*FP),35,57.38,4,19.05
+FP-dominant (FP > 1.5*FN),7,11.48,3,14.29
+Mixed/balanced errors,1,1.64,1,4.76

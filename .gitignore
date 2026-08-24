@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments & IDEs
+.venv/
+env/
+venv/
+.env
+.DS_Store
+.vscode/
+.continue/
+.idea/
+
+# Large Model Checkpoints (>100MB GitHub limit)
+*.pt
+*.pth
+checkpoints/
+flood_seg/results/checkpoints/
+
+# Raw Datasets & Local Caches
+data/
+local_cache/
+results/kuro_100_preloaded.pt
+*.tar
+*.incomplete
+
+# Logs & Temporary Files
+*.log
+scratch/
