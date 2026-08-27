@@ -1,7 +1,7 @@
 # End-to-End Research Compendium: Cross-Dataset Generalization & Vision Transformers for Satellite SAR Flood Segmentation
 
 **Author / Project Lead:** Saketh  
-**Lab / Advisor:** Prof. Dasgupta Research Group  
+
 **Repository:** Sentinel-1 Deep Learning Flood Segmentation Benchmark  
 **Date:** August 2026  
 

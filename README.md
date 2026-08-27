@@ -7,7 +7,7 @@
 An open-source research framework investigating **cross-dataset generalization**, **loss landscape dynamics**, **morphological failure modes**, and **Vision Transformer (ViT) architectures** for automated satellite flood mapping using dual-polarization Sentinel-1 Synthetic Aperture Radar (SAR) imagery.
 
 **Lead Author:** Saketh Reddy  
-**Advisor / Lab:** Prof. Dasgupta Research Group  
+ 
 
 ---
 
